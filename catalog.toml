@@ -1,0 +1,11 @@
+[[plugin]]
+id          = "local/backup-status"
+name        = "Backup Status"
+version     = "1.0.0"
+author      = "local"
+license     = "MIT"
+icon        = "database"
+description = "Top bar restic backup indicator (hosts/M90aPro/backup.nix): running, failed, overdue or up to date, with Run now / Stop / Browse and the daily time, retention and extra folders editable. Hidden on hosts without a backup."
+deprecated  = false
+plugin_api  = 45
+tags        = ["backup", "restic", "bar", "panel"]
