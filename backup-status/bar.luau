@@ -13,7 +13,13 @@ local function render()
   end
   barWidget.setVisible(true)
   local state = current.state or "ok"
-  barWidget.setGlyph(common.barGlyph(state))
+  local logo = noctalia.getConfig("bar_logo")
+  if (state == "ok")
+      and logo ~= nil and logo ~= "" and noctalia.fileExists(logo) then
+    barWidget.setImage(logo, false, 18)
+  else
+    barWidget.setGlyph(common.barGlyph(state))
+  end
   barWidget.setGlyphColor(common.barColor(state))
   if state == "running" and type(current.percent) == "number" then
     barWidget.setText(string.format("%d%%", math.floor(current.percent)))

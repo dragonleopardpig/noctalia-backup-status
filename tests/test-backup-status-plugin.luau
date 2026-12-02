@@ -1,6 +1,7 @@
 -- Test local/backup-status entries (service, bar, panel) under Luau with host stand-ins.
 
 local sharedState = {}
+local barLogo, shownLogo = "", nil
 local stateWatchers = {}
 local barGlyphs, barColors, barTexts, barTooltips, barVisible = {}, {}, {}, {}, {}
 local toggledPanels, panelTrees, panelClosed, launchedCommands = {}, {}, 0, {}
@@ -40,7 +41,11 @@ local FIXTURES = {
 }
 
 barWidget = {
-  setGlyph = function(g) table.insert(barGlyphs, g) end,
+  setGlyph = function(g)
+    shownLogo = nil
+    table.insert(barGlyphs, g)
+  end,
+  setImage = function(path) shownLogo = path end,
   setGlyphColor = function(c) table.insert(barColors, c) end,
   setColor = function(_c) end,
   setText = function(t) table.insert(barTexts, t) end,
@@ -71,9 +76,10 @@ local commonModule = (function()
 end)()
 
 noctalia = {
+  getConfig = function() return barLogo end,
   commandExists = function(name) return helperPresent and name == "backup-pool" end,
   expandPath = function(p) return p end,
-  fileExists = function() return false end,
+  fileExists = function(path) return path == "/test/bar-logo.png" end,
   togglePanel = function(id) table.insert(toggledPanels, id) end,
   runStream = function(cmd, cb)
     assert(cmd == "backup-pool watch", cmd)
@@ -156,7 +162,12 @@ elseif TEST_ENTRY == "bar" then
   assert(barColors[#barColors] == "", "an ok icon keeps its own colour: " .. tostring(barColors[#barColors]))
   assert(barTexts[#barTexts] == "", "no text when idle")
 
+  barLogo = "/test/bar-logo.png"
+  onConfigChanged()
+  assert(shownLogo == barLogo, "configured logo should replace the idle glyph")
+
   noctalia.state.set("snapshot", FIXTURES.running)
+  assert(shownLogo == nil, "activity should restore the status glyph")
   assert(barGlyphs[#barGlyphs] == "database-export", "running glyph")
   assert(barColors[#barColors] == "", "a running icon keeps its own colour")
   assert(barTexts[#barTexts] == "42%", "running shows the percentage: " .. tostring(barTexts[#barTexts]))

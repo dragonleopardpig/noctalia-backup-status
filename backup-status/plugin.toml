@@ -8,6 +8,13 @@ tags = ["backup", "restic", "bar", "panel"]
 icon = "database"
 description = "Top bar restic backup indicator (hosts/M90aPro/backup.nix): running, failed, overdue or up to date, with Run now / Stop / Browse and the daily time, retention and extra folders editable. Hidden on hosts without a backup."
 
+[[setting]]
+key = "bar_logo"
+type = "file"
+label_key = "settings.bar_logo.label"
+description_key = "settings.bar_logo.description"
+default = ""
+
 [[service]]
 id = "service"
 entry = "service.luau"
