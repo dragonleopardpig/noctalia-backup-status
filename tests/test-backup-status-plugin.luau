@@ -41,14 +41,22 @@ local FIXTURES = {
 }
 
 barWidget = {
-  setGlyph = function(g)
+  isVertical = function() return false end,
+  render = function(tree)
     shownLogo = nil
-    table.insert(barGlyphs, g)
+    local label = ""
+    for _, child in ipairs(tree.children) do
+      if child.kind == "glyph" then
+        table.insert(barGlyphs, child.props.name)
+        table.insert(barColors, child.props.color or "")
+      elseif child.kind == "image" then
+        shownLogo = child.props.path
+      elseif child.kind == "label" then
+        label = child.props.text
+      end
+    end
+    table.insert(barTexts, label)
   end,
-  setImage = function(path) shownLogo = path end,
-  setGlyphColor = function(c) table.insert(barColors, c) end,
-  setColor = function(_c) end,
-  setText = function(t) table.insert(barTexts, t) end,
   setTooltip = function(t) table.insert(barTooltips, t) end,
   setVisible = function(v) table.insert(barVisible, v) end,
 }
@@ -66,7 +74,7 @@ end
 
 ui = {
   column = makeNode("column"), row = makeNode("row"), label = makeNode("label"), glyph = makeNode("glyph"),
-  button = makeNode("button"), toggle = makeNode("toggle"), input = makeNode("input"),
+  image = makeNode("image"), button = makeNode("button"), toggle = makeNode("toggle"), input = makeNode("input"),
   separator = makeNode("separator"), scroll = makeNode("scroll"), spacer = makeNode("spacer"),
   progress = makeNode("progress"),
 }
@@ -167,7 +175,7 @@ elseif TEST_ENTRY == "bar" then
   assert(shownLogo == barLogo, "configured logo should replace the idle glyph")
 
   noctalia.state.set("snapshot", FIXTURES.running)
-  assert(shownLogo == nil, "activity should restore the status glyph")
+  assert(shownLogo == barLogo, "activity should keep the logo beside the status glyph")
   assert(barGlyphs[#barGlyphs] == "database-export", "running glyph")
   assert(barColors[#barColors] == "", "a running icon keeps its own colour")
   assert(barTexts[#barTexts] == "42%", "running shows the percentage: " .. tostring(barTexts[#barTexts]))

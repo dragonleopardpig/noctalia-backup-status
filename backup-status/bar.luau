@@ -14,19 +14,20 @@ local function render()
   barWidget.setVisible(true)
   local state = current.state or "ok"
   local logo = noctalia.getConfig("bar_logo")
-  if (state == "ok")
-      and logo ~= nil and logo ~= "" and noctalia.fileExists(logo) then
-    barWidget.setImage(logo, false, 18)
-  else
-    barWidget.setGlyph(common.barGlyph(state))
+  local hasLogo = logo ~= nil and logo ~= "" and noctalia.fileExists(logo)
+  local children = {}
+  if hasLogo then
+    table.insert(children, ui.image({ path = logo, width = 18, height = 18, fit = "contain" }))
   end
-  barWidget.setGlyphColor(common.barColor(state))
+  local color = common.barColor(state)
+  if not hasLogo or (state ~= "ok") then
+    table.insert(children, ui.glyph({ name = common.barGlyph(state), size = hasLogo and 13 or 18, color = color ~= "" and color or nil }))
+  end
   if state == "running" and type(current.percent) == "number" then
-    barWidget.setText(string.format("%d%%", math.floor(current.percent)))
-    barWidget.setColor(common.barColor(state))
-  else
-    barWidget.setText("")
+    table.insert(children, ui.label({ text = string.format("%d%%", math.floor(current.percent)) }))
   end
+  local stack = barWidget.isVertical() and ui.column or ui.row
+  barWidget.render(stack({ gap = 3, align = "center" }, children))
   if type(current.tooltip) == "table" and #current.tooltip > 0 then
     barWidget.setTooltip(current.tooltip)
   else
